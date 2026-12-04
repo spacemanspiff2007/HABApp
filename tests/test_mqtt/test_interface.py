@@ -11,4 +11,5 @@ def test_sync_async_signature() -> None:
         assert_same_signature(
             getattr(MqttAsyncInterface, name),
             getattr(MqttInterface, name),
+            eval_str=False
         )
