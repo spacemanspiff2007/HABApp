@@ -81,7 +81,8 @@ class MqttAsyncInterface:
 
     @staticmethod
     def _validate_qos(value: Any) -> QOS | None:
-        if value in (0, 1, 2, None):
+        # don't let bool or floats which compare equal fall through but raise instead
+        if value is None or (type(value) is int and value in (0, 1, 2)):
             return value
 
         msg: Final = f'Invalid QOS value: {value}'
@@ -124,7 +125,7 @@ class MqttAsyncInterface:
 
         topics: tuple[tuple[str, QOS | None], ...]
 
-        if isinstance(topic_or_topics, (str, ItemRegistryItem)):
+        if isinstance(topic_or_topics, (str, ItemRegistryItem)) or not isinstance(topic_or_topics, Iterable):
             topics = (self._get_topic_qos_pair(topic_or_topics, default_qos=qos),)
         else:
             topics = tuple(self._get_topic_qos_pair(obj, default_qos=qos) for obj in topic_or_topics)
@@ -138,7 +139,8 @@ class MqttAsyncInterface:
         :param topic_or_topics: MQTT topic
         """
         topics: tuple[str, ...] = (
-            (self._validate_topic(topic_or_topics),) if isinstance(topic_or_topics, (str, ItemRegistryItem)) else
+            (self._validate_topic(topic_or_topics),)
+            if isinstance(topic_or_topics, (str, ItemRegistryItem)) or not isinstance(topic_or_topics, Iterable) else
             tuple(self._validate_topic(obj) for obj in topic_or_topics)
         )
         self._sub_handler.unsubscribe(topics)
