@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 from collections.abc import Iterable
-from typing import Final
+from typing import TYPE_CHECKING, Any, Final
 
 from pydantic import BaseModel
 
@@ -10,6 +12,10 @@ from HABApp.core.internals import ItemRegistryItem
 from HABApp.mqtt.connection.publish import MqttPublishQueueType
 from HABApp.mqtt.connection.subscribe import SubscriptionHandler
 from HABApp.mqtt.util import MqttPublishOptions
+
+
+if TYPE_CHECKING:
+    from HABApp.mqtt.items.mqtt_base import MqttBaseItem
 
 
 type MqttUserPayload = (
@@ -27,7 +33,7 @@ class MqttAsyncInterface:
         self._config_pub: Final = config.publish
         self._sub_handler: Final = subscription_handler
 
-    def publish(self, topic: str | ItemRegistryItem, payload: MqttUserPayload, *,
+    def publish(self, topic: str | MqttBaseItem, payload: MqttUserPayload, *,
                 qos: QOS | None = None, retain: bool | None = None) -> None:
         """
         Publish a value under a certain topic.
@@ -73,7 +79,38 @@ class MqttAsyncInterface:
         """
         return MqttPublishOptions(topic=topic, qos=qos, retain=retain, interface=self)
 
-    def subscribe(self, topic_or_topics: str | Iterable[str] | Iterable[tuple[str, int | None]], *,
+    @staticmethod
+    def _validate_qos(value: Any) -> QOS | None:
+        # don't let bool or floats which compare equal fall through but raise instead
+        if value is None or (type(value) is int and value in (0, 1, 2)):
+            return value
+
+        msg: Final = f'Invalid QOS value: {value}'
+        raise ValueError(msg)
+
+    @staticmethod
+    def _validate_topic(value: Any) -> str:
+        if isinstance(value, str):
+            return value
+
+        if isinstance(value, ItemRegistryItem):
+            return value.name
+
+        msg: Final = f'Invalid topic type: {type(value).__name__}'
+        raise TypeError(msg)
+
+    def _get_topic_qos_pair(self, topic: str | MqttBaseItem | tuple[str, int | None], *,
+                            default_qos: QOS | None = None) -> tuple[str, QOS | None]:
+
+        if isinstance(topic, tuple):
+            _topic, _qos = topic
+            ret_topic: Final = self._validate_topic(_topic)
+            ret_qos: Final = self._validate_qos(_qos)
+            return ret_topic, ret_qos if ret_qos is not None else default_qos
+
+        return self._validate_topic(topic), default_qos
+
+    def subscribe(self, topic_or_topics: str | MqttBaseItem | Iterable[str] | Iterable[tuple[str, int | None]], *,
                   qos: QOS | None = None) -> None:
         """
         Subscribe to a MQTT topic. Note that subscriptions made this way are volatile and will only remain until
@@ -82,36 +119,30 @@ class MqttAsyncInterface:
         :param topic_or_topics: MQTT topic or multiple topic qos pairs to subscribe to
         :param qos: QoS, can be 0, 1 or 2.  If not specified value from configuration file will be used.
         """
+
+        # rise early if the provided qos is invalid
+        self._validate_qos(qos)
+
         topics: tuple[tuple[str, QOS | None], ...]
 
-        if isinstance(topic_or_topics, str):
-            topics = ((topic_or_topics, None), )
+        if isinstance(topic_or_topics, (str, ItemRegistryItem)) or not isinstance(topic_or_topics, Iterable):
+            topics = (self._get_topic_qos_pair(topic_or_topics, default_qos=qos),)
         else:
-            objs: list[tuple[str, QOS | None]] = []
-            for obj in topic_or_topics:
-                if isinstance(obj, str):
-                    objs.append((obj, qos))
-                    continue
-
-                if isinstance(obj, tuple):
-                    topic, qos = obj
-                    if isinstance(topic, str) and isinstance(qos, int) and 0 <= qos <= 2:
-                        objs.append((topic, qos))
-
-                msg = f'Invalid topic or qos pair: {obj}'
-                raise TypeError(msg)
-
-            topics = tuple(objs)
+            topics = tuple(self._get_topic_qos_pair(obj, default_qos=qos) for obj in topic_or_topics)
 
         self._sub_handler.subscribe(topics)
 
-    def unsubscribe(self, topic_or_topics: str | Iterable[str]) -> None:
+    def unsubscribe(self, topic_or_topics: str | MqttBaseItem | Iterable[str | MqttBaseItem]) -> None:
         """
         Unsubscribe from a MQTT topic
 
         :param topic_or_topics: MQTT topic
         """
-        topics: tuple[str, ...] = (topic_or_topics, ) if isinstance(topic_or_topics, str) else tuple(topic_or_topics)
+        topics: tuple[str, ...] = (
+            (self._validate_topic(topic_or_topics),)
+            if isinstance(topic_or_topics, (str, ItemRegistryItem)) or not isinstance(topic_or_topics, Iterable) else
+            tuple(self._validate_topic(obj) for obj in topic_or_topics)
+        )
         self._sub_handler.unsubscribe(topics)
 
 
@@ -121,7 +152,7 @@ class MqttInterface:
     def __init__(self, async_interface: MqttAsyncInterface) -> None:
         self._i: Final = async_interface
 
-    def publish(self, topic: str | ItemRegistryItem, payload: MqttUserPayload, *,
+    def publish(self, topic: str | MqttBaseItem, payload: MqttUserPayload, *,
                 qos: QOS | None = None, retain: bool | None = None) -> None:
         """
         Publish a value under a certain topic.
@@ -143,7 +174,7 @@ class MqttInterface:
         """
         return MqttPublishOptions(topic=topic, qos=qos, retain=retain, interface=self)
 
-    def subscribe(self, topic_or_topics: str | Iterable[str] | Iterable[tuple[str, int | None]], *,
+    def subscribe(self, topic_or_topics: str | MqttBaseItem | Iterable[str] | Iterable[tuple[str, int | None]], *,
                   qos: QOS | None = None) -> None:
         """
         Subscribe to a MQTT topic. Note that subscriptions made this way are volatile and will only remain until
@@ -154,7 +185,7 @@ class MqttInterface:
         """
         return run_func_from_async(self._i.subscribe, topic_or_topics, qos=qos)
 
-    def unsubscribe(self, topic_or_topics: str | Iterable[str]) -> None:
+    def unsubscribe(self, topic_or_topics: str | MqttBaseItem | Iterable[str | MqttBaseItem]) -> None:
         """
         Unsubscribe from a MQTT topic
 
