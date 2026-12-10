@@ -23,6 +23,7 @@ Welcome to the HABApp documentation!
    rule_examples
    tips
    troubleshooting
+   testing
    class_reference
 
 
