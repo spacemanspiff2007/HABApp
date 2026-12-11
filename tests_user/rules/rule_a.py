@@ -18,9 +18,12 @@ class RuleA(Rule):
     def item_const(self, event: ItemNoUpdateEvent) -> None:
         if event.seconds == 60:
             self.item_nr.oh_post_update(self.item_nr + 1)
+        else:
+            self.item_nr.oh_post_update(10)
 
     async def item_command(self, event: ItemCommandEvent) -> None:
         self.item_str.oh_post_update('Updated ' + event.value)
 
 
+# create rule with helper function
 create_rule(RuleA, 'ProductionItem')
