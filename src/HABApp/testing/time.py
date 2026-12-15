@@ -32,9 +32,9 @@ def _get_secs_from_delta(diff: TimeDeltaLike) -> float:
 
 
 class PatchedTimeHelper:
-    def __init__(self, time_patch: _TimePatch, stdlib_time_patch: Traveller) -> None:
-        self._time_patch: Final = time_patch
-        self._stdlib_time_patch: Final = stdlib_time_patch
+    def __init__(self, patch_whenever: _TimePatch, patch_stdlib: Traveller) -> None:
+        self._patch_whenever: Final = patch_whenever
+        self._patch_stdlib: Final = patch_stdlib
 
     def advance(self, diff: TimeDeltaLike) -> None:
         secs: Final = _get_secs_from_delta(diff)
@@ -42,8 +42,8 @@ class PatchedTimeHelper:
             return None
 
         # Keep whenever and the stdlib datetime/time clocks in sync
-        self._time_patch.shift(seconds=secs)
-        self._stdlib_time_patch.shift(secs)
+        self._patch_whenever.shift(seconds=secs)
+        self._patch_stdlib.shift(secs)
         return None
 
     def advance_to(self, target: Instant) -> None:

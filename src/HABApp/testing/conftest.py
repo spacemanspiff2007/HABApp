@@ -80,13 +80,13 @@ def user_start_time() -> UserStartTimeOptions:
 
 
 @pytest.fixture
-def patch_current_time(user_start_time: UserStartTimeOptions) -> Generator[_TimePatch, None, None]:
+def patch_time_whenever(user_start_time: UserStartTimeOptions) -> Generator[_TimePatch, None, None]:
     with _patch_current_time(user_start_time.start, keep_ticking=user_start_time.keep_ticking) as p:
         yield p
 
 
 @pytest.fixture
-def patch_stdlib_time(user_start_time: UserStartTimeOptions) -> Generator[time_machine.Traveller, None, None]:
+def patch_time_stdlib(user_start_time: UserStartTimeOptions) -> Generator[time_machine.Traveller, None, None]:
     start: Final = user_start_time.start
     instant: Final = start if isinstance(start, Instant) else start.to_instant()
 
@@ -95,8 +95,8 @@ def patch_stdlib_time(user_start_time: UserStartTimeOptions) -> Generator[time_m
 
 
 @pytest.fixture
-def patched_time_helper(patch_current_time: _TimePatch, patch_stdlib_time: time_machine.Traveller) -> PatchedTimeHelper:
-    return PatchedTimeHelper(patch_current_time, patch_stdlib_time)
+def patched_time_helper(patch_time_whenever: _TimePatch, patch_time_stdlib: time_machine.Traveller) -> PatchedTimeHelper:
+    return PatchedTimeHelper(patch_time_whenever, patch_time_stdlib)
 
 
 @pytest.fixture
@@ -390,8 +390,8 @@ __all__ = (
     'oh_sent_events',
     'oh_ws_loopbackqueue',
     'parameter_registry',
-    'patch_current_time',
-    'patch_stdlib_time',
+    'patch_time_stdlib',
+    'patch_time_whenever',
     'patched_time_helper',
     'rule_hook',
     'rule_registry',
