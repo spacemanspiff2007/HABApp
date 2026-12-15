@@ -152,7 +152,7 @@ class ItemDtoModel(BaseModel):
 # https://github.com/openhab/openhab-core/blob/main/bundles/org.openhab.core/src/main/java/org/openhab/core/items/dto/GroupFunctionDTO.java
 class GroupFunctionDTOModel(BaseModel):
     name: str
-    params: tuple[str, ...]
+    params: tuple[str, ...] | None = None
 
 
 # https://github.com/openhab/openhab-core/blob/main/bundles/org.openhab.core/src/main/java/org/openhab/core/items/dto/GroupItemDTO.java
