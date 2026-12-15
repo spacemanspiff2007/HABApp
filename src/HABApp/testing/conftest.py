@@ -9,6 +9,7 @@ from unittest.mock import Mock
 
 import eascheduler
 import pytest
+import time_machine
 from easyconfig.yaml import yaml_safe as _yaml_safe
 from whenever import Instant
 from whenever import patch_current_time as _patch_current_time
@@ -79,14 +80,23 @@ def user_start_time() -> UserStartTimeOptions:
 
 
 @pytest.fixture
-def patch_current_time(user_start_time: UserStartTimeOptions) -> Generator[_TimePatch, None, None]:
+def patch_time_whenever(user_start_time: UserStartTimeOptions) -> Generator[_TimePatch, None, None]:
     with _patch_current_time(user_start_time.start, keep_ticking=user_start_time.keep_ticking) as p:
         yield p
 
 
 @pytest.fixture
-def patched_time_helper(patch_current_time: _TimePatch) -> PatchedTimeHelper:
-    return PatchedTimeHelper(patch_current_time)
+def patch_time_stdlib(user_start_time: UserStartTimeOptions) -> Generator[time_machine.Traveller, None, None]:
+    start: Final = user_start_time.start
+    instant: Final = start if isinstance(start, Instant) else start.to_instant()
+
+    with time_machine.travel(instant.to_stdlib(), tick=user_start_time.keep_ticking) as traveller:
+        yield traveller
+
+
+@pytest.fixture
+def patched_time_helper(patch_time_whenever: _TimePatch, patch_time_stdlib: time_machine.Traveller) -> PatchedTimeHelper:
+    return PatchedTimeHelper(patch_time_whenever, patch_time_stdlib)
 
 
 @pytest.fixture
@@ -380,7 +390,8 @@ __all__ = (
     'oh_sent_events',
     'oh_ws_loopbackqueue',
     'parameter_registry',
-    'patch_current_time',
+    'patch_time_stdlib',
+    'patch_time_whenever',
     'patched_time_helper',
     'rule_hook',
     'rule_registry',

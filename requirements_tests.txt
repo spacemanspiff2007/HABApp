@@ -9,3 +9,4 @@
 packaging      == 26.3
 pytest         == 9.2.0
 pytest-asyncio == 1.4.1.post1
+time-machine   == 3.6.0
