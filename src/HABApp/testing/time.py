@@ -3,6 +3,7 @@ from asyncio import Future, Task
 from datetime import timedelta
 from typing import Final, NamedTuple, override
 
+from time_machine import Traveller
 from whenever import Instant, OffsetDateTime, TimeDelta, ZonedDateTime
 from whenever._utils import _TimePatch
 
@@ -31,15 +32,18 @@ def _get_secs_from_delta(diff: TimeDeltaLike) -> float:
 
 
 class PatchedTimeHelper:
-    def __init__(self, time_patch: _TimePatch) -> None:
+    def __init__(self, time_patch: _TimePatch, stdlib_time_patch: Traveller) -> None:
         self._time_patch: Final = time_patch
+        self._stdlib_time_patch: Final = stdlib_time_patch
 
     def advance(self, diff: TimeDeltaLike) -> None:
         secs: Final = _get_secs_from_delta(diff)
         if secs == 0:
             return None
 
+        # Keep whenever and the stdlib datetime/time clocks in sync
         self._time_patch.shift(seconds=secs)
+        self._stdlib_time_patch.shift(secs)
         return None
 
     def advance_to(self, target: Instant) -> None:
