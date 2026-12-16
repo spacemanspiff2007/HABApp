@@ -128,6 +128,11 @@ MyOpenhabRule()
 
 # Changelog
 
+#### 26.12.0 (2026-12-16)
+- Improved some mqtt errors
+- Improved event handling
+- Added docs for user testing
+
 #### 26.11.0 (2026-11-19)
 - Breaking: Docker images now use ``stable`` for the latest release and ``latest`` for the development build
   (``master`` branch). Please update your docker-compose file accordingly (e.g. change from ``latest`` to ``stable``).
