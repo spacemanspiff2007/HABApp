@@ -13,9 +13,13 @@ jobs:
       id-token: write
 
     steps:
+    # Do not pin "ref: master": for a "release" event github.ref already points at the
+    # released tag's commit, which is what should be published - not whatever master
+    # currently is (it can drift ahead before this job runs).
     - uses: actions/checkout@v7
       with:
-        ref: master
+        fetch-depth: 0  # full history/tags needed so setuptools_scm can compute the version
+        fetch-tags: true
 
     - name: Set up Python 3.13
       uses: actions/setup-python@v7
@@ -25,7 +29,7 @@ jobs:
     - name: Install setuptools
       run: |
         python -m pip install --upgrade pip
-        python -m pip install --upgrade setuptools wheel twine
+        python -m pip install --upgrade setuptools setuptools_scm wheel twine
 
     - name: Build a binary wheel and a source tarball
       run: |

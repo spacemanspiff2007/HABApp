@@ -7,14 +7,6 @@ from setuptools import find_packages, setup
 THIS_FILE = Path(__file__)
 
 
-# Load version number without importing HABApp
-def load_version() -> str:
-    version: dict[str, str] = {}
-    exec((THIS_FILE.parent / 'src/HABApp/__version__.py').read_text(), version)  # noqa: S102
-    assert version['__version__'], version
-    return version['__version__']
-
-
 def load_req() -> list[str]:
 
     lines = THIS_FILE.with_name('requirements_setup.txt').read_text().splitlines()
@@ -27,12 +19,6 @@ def load_req() -> list[str]:
     return lines
 
 
-__version__ = load_version()
-
-print(f'Version: {__version__}')
-print()
-
-
 # When we run tox tests we don't have these files available, so we skip them
 readme = THIS_FILE.with_name('readme.md')
 long_description = ''
@@ -42,7 +28,8 @@ if readme.is_file():
 
 setup(
     name='HABApp',
-    version=__version__,
+    # Version is derived from git tags/commit-distance by setuptools_scm,
+    # see the [tool.setuptools_scm] section in pyproject.toml
     author='spaceman_spiff',
     # author_email="",
     description='Easy automation with MQTT and/or openHAB. Create home automation rules in python.',

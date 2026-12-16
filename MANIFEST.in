@@ -1,3 +1,11 @@
+## Deny everything by default - setuptools_scm adds every git-tracked file as a candidate for
+## the sdist, so without this a brand-new folder would silently leak into the package.
+## Anything that should ship has to be explicitly allow-listed below.
+global-exclude *
+
+## Explicitly allow what ships in the sdist
 include LICENSE
+include readme.md
 include requirements_setup.txt
-include py.typed
+recursive-include src/HABApp *.py
+include src/HABApp/py.typed

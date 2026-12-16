@@ -1,0 +1,10 @@
+[build-system]
+requires = ["setuptools>=68", "setuptools_scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools_scm]
+# Keep defaults for version/local scheme:
+# - on an exact tag (e.g. "26.11.1")       -> version == "26.11.1"
+# - N commits after the last tag           -> version == "26.11.2.devN+g<sha>"
+# This requires the git history (incl. tags) to be available, e.g. via
+# "actions/checkout" with "fetch-depth: 0" in CI.
