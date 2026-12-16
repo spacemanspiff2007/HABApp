@@ -14,7 +14,7 @@ from typing import Final
 
 
 def _get_version() -> str:
-    from importlib.metadata import PackageNotFoundError, version
+    from importlib.metadata import PackageNotFoundError, version  # noqa: PLC0415
 
     try:
         # Normal case: HABApp has been installed (pip install, Docker image, ...) and the
@@ -27,9 +27,9 @@ def _get_version() -> str:
     # Running directly from a git checkout without an installed package (e.g. tests, docs
     # build). Compute the version the same way it would be computed at build time.
     try:
-        from pathlib import Path
+        from pathlib import Path  # noqa: PLC0415
 
-        from setuptools_scm import get_version
+        from setuptools_scm import get_version  # noqa: PLC0415
 
         # src/HABApp/__version__.py -> src/HABApp -> src -> repo root
         repo_root = Path(__file__).resolve().parent.parent.parent
