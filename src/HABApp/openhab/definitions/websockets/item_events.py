@@ -1,9 +1,16 @@
 from __future__ import annotations
 
-from typing import Annotated, Literal, Self, override
+from typing import Annotated, Final, Literal, Self, override
 
 from pydantic import Field, Json
 
+from HABApp.openhab.definitions.websockets.base import SERIALIZE_TO_JSON_STR, BaseEvent, BaseModel, BaseOutEvent
+from HABApp.openhab.definitions.websockets.item_value_types import (
+    OPENHAB_VALUE_TYPE_ADAPTER,
+    OpenHabEventValueLastChangeType,
+    OpenHabEventValueLastUpdateType,
+    OpenHabValueType,
+)
 from HABApp.openhab.events.item_events import GroupStateChangedEvent as TargetGroupStateChangedEvent
 from HABApp.openhab.events.item_events import GroupStateUpdatedEvent as TargetGroupStateUpdatedEvent
 from HABApp.openhab.events.item_events import ItemAddedEvent as TargetItemAddedEvent
@@ -14,21 +21,6 @@ from HABApp.openhab.events.item_events import ItemStateEvent as TargetItemStateE
 from HABApp.openhab.events.item_events import ItemStatePredictedEvent as TargetItemStatePredictedEvent
 from HABApp.openhab.events.item_events import ItemStateUpdatedEvent as TargetItemStateUpdatedEvent
 from HABApp.openhab.events.item_events import ItemUpdatedEvent as TargetItemUpdatedEvent
-
-from .base import SERIALIZE_TO_JSON_STR, BaseEvent, BaseModel, BaseOutEvent
-from .item_value_types import (
-    OPENHAB_EVENT_VALUE_LAST_CHANGE_TYPE_ADAPTER,
-    OPENHAB_VALUE_TYPE_ADAPTER,
-    OpenHabEventValueLastUpdateType,
-    OpenHabValueType,
-)
-
-
-class ValueChangedPayload(BaseModel):
-    type: str
-    value: str
-    old_type: str = Field(alias='oldType')
-    old_value: str = Field(alias='oldValue')
 
 
 class ItemStateEvent(BaseEvent):
@@ -59,15 +51,13 @@ class ItemStateUpdatedEvent(BaseEvent):
 
 class ItemStateChangedEvent(BaseEvent):
     type: Literal['ItemStateChangedEvent']
-    payload: Json[dict[str, str]]
+    payload: Json[OpenHabEventValueLastChangeType]
 
     @override
     def to_event(self) -> TargetItemStateChangedEvent:
-        payload = self.payload
-        old = OPENHAB_VALUE_TYPE_ADAPTER.validate_python(
-            {'type': payload.pop('oldType'), 'value': payload.pop('oldValue')}
-        )
-        new = OPENHAB_EVENT_VALUE_LAST_CHANGE_TYPE_ADAPTER.validate_python(payload)
+        new: Final = self.payload
+        extra: Final = new.model_extra
+        old: Final = OPENHAB_VALUE_TYPE_ADAPTER.validate_python({'type': extra['oldType'], 'value': extra['oldValue']})
         return TargetItemStateChangedEvent(
             name=self.topic[14:-13],
             value=new.get_value(),
@@ -124,14 +114,16 @@ class GroupStateUpdatedEvent(BaseEvent):
 
 class GroupStateChangedEvent(BaseEvent):
     type: Literal['GroupItemStateChangedEvent']
-    payload: Json[ValueChangedPayload]
+    payload: Json[OpenHabValueType]
 
     @override
     def to_event(self) -> TargetGroupStateChangedEvent:
-        parts = self.topic.split('/')
-        payload = self.payload
-        new = (ta := OPENHAB_VALUE_TYPE_ADAPTER).validate_python({'type': payload.type, 'value': payload.value})
-        old = ta.validate_python({'type': payload.old_type, 'value': payload.old_value})
+        parts: Final = self.topic.split('/')
+        new: Final = self.payload
+        extra: Final = new.model_extra
+        old: Final = OPENHAB_VALUE_TYPE_ADAPTER.validate_python(
+            {'type': extra['oldType'], 'value': extra['oldValue']}
+        )
         return TargetGroupStateChangedEvent(
             name=parts[2], item=parts[3],
             value=new.get_value(),
