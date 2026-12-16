@@ -28,6 +28,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # full history/tags needed so setuptools_scm can compute __version__
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v7
         with:
@@ -46,6 +48,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # full history/tags needed so setuptools_scm can compute __version__
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
@@ -63,6 +67,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # full history/tags needed so setuptools_scm can compute __version__
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
