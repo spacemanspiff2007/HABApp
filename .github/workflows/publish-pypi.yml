@@ -19,6 +19,7 @@ jobs:
     - uses: actions/checkout@v7
       with:
         fetch-depth: 0  # full history/tags needed so setuptools_scm can compute the version
+        fetch-tags: true
 
     - name: Set up Python 3.13
       uses: actions/setup-python@v7
