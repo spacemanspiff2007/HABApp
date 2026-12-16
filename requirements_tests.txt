@@ -10,3 +10,7 @@ packaging      == 26.3
 pytest         == 9.2.0
 pytest-asyncio == 1.4.1.post1
 time-machine   == 3.6.0
+
+# Required so HABApp.__version__ can compute the version when running directly from
+# a git checkout (not installed), e.g. in these test/docs/slotscheck jobs
+setuptools_scm == 10.3.4
