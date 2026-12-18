@@ -210,7 +210,7 @@ pytest-asyncio==1.5.0
     # via
     #   -c requirements.txt
     #   habapp (pyproject.toml:docs)
-python-dateutil==2.9.0.post0
+python-dateutil==4.0.0
     # via
     #   -c requirements.txt
     #   holidays
