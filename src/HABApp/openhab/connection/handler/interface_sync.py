@@ -21,7 +21,7 @@ if TYPE_CHECKING:
         ThingResp,
     )
     from HABApp.openhab.definitions.rest.systeminfo import SystemInfoResp
-    from HABApp.openhab.definitions.websockets import ItemCommandSendEvent, ItemStateSendEvent
+    from HABApp.openhab.definitions.websockets import ItemCommandSendEvent, ItemStateSendEvent, ItemTimeSeriesSendEvent
 
 
 @HABAPP_PROVIDER.register
@@ -31,7 +31,7 @@ class OpenHabSyncInterface:
     def __init__(self, async_interface: OpenHabAsyncInterface) -> None:
         self._i: Final = async_interface
 
-    def _send_websocket_event(self, event: ItemStateSendEvent | ItemCommandSendEvent) -> None:
+    def _send_websocket_event(self, event: ItemStateSendEvent | ItemCommandSendEvent | ItemTimeSeriesSendEvent) -> None:
         return run_func_from_async(self._i.send_websocket_event, event)
 
     def post_update(self, item: str | ItemRegistryItem, state: Any, *, source: str | None = None,

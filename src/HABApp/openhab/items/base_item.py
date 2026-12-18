@@ -4,13 +4,15 @@ from typing import Any, Final, NamedTuple, Self, override
 
 from immutables import Map
 from pydantic import ValidationError
+from whenever import Instant, OffsetDateTime, ZonedDateTime
 
 from HABApp.core.const import MISSING
 from HABApp.core.internals import EventBus
 from HABApp.core.items import BaseValueItem
 from HABApp.core.lib.funcs import compare as _compare
 from HABApp.openhab.connection.handler import OpenHabSyncInterface
-from HABApp.openhab.definitions.helper import get_source
+from HABApp.openhab.definitions.helper import convert_to_instant, get_source
+from HABApp.openhab.definitions.websockets.item_events import TimeSeriesPolicyStr
 from HABApp.openhab.items._event_builder import OutgoingCommandEvent, OutgoingStateEvent
 
 
@@ -103,6 +105,29 @@ class OpenhabItem(BaseValueItem):
         # noinspection protected-member
         self._oh._send_websocket_event(
             self._update_to_oh.create_event(self._name, new_value, source=get_source(source))
+        )
+
+    def oh_post_time_series(
+            self, values: Mapping[datetime.datetime | Instant | ZonedDateTime | OffsetDateTime, Any],
+            *, policy: TimeSeriesPolicyStr = 'ADD', source: str | None = None) -> None:
+        """Post a time series of future (or past) values to the openHAB item.
+
+        This requires a websocket connection with an access token that has admin privileges and the item has to
+        be linked to a persistence service which supports writing time series.
+
+        :param values: Mapping of timestamp to value, e.g. a ``dict``. ``timestamp`` may be a
+            :class:`~datetime.datetime` or a ``whenever`` ``Instant``, ``ZonedDateTime`` or ``OffsetDateTime``
+        :param policy: ``ADD`` adds the values to the already persisted data, ``REPLACE`` replaces all persisted
+            values which are newer than the earliest of the given timestamps
+        :param source: (optional) source where this time series comes from
+        """
+        entries: Final = {convert_to_instant(ts): value for ts, value in values.items()}
+
+        # noinspection protected-member
+        self._oh._send_websocket_event(
+            self._update_to_oh.create_time_series_event(
+                self._name, entries, policy=policy, source=get_source(source)
+            )
         )
 
     def oh_post_update_if(self, new_value, *, equal=MISSING, eq=MISSING, not_equal=MISSING, ne=MISSING,

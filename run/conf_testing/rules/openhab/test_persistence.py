@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import logging
+import time
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, Final
 
 from HABAppTests import ItemWaiter, TestBaseRule
+from whenever import Instant
 
 from HABApp.openhab.items import NumberItem
 
@@ -79,6 +82,8 @@ class TestInMemory(TestPersistenceBase):
     def __init__(self) -> None:
         super().__init__('inmemory', 'InMemoryItem')
         self.add_test('InMemory', self.test_in_memory)
+        self.add_test('TimeSeries', self.test_time_series)
+        self.add_test('TimeSeriesBug', self.test_time_series_bug)
 
     def test_in_memory(self) -> None:
         now = datetime.now().replace(microsecond=0) + timedelta(seconds=1)
@@ -95,6 +100,98 @@ class TestInMemory(TestPersistenceBase):
 
         target = {t1.timestamp(): 5, t2.timestamp(): 6, t3.timestamp(): 7}
         assert objs == target
+
+        with ItemWaiter(self.item_name, timeout=2) as waiter:
+            waiter.wait_for_state(7)
+
+    def test_time_series(self) -> None:
+        now = Instant.now()
+
+        item = NumberItem.get_item(self.item_name)
+        item.oh_post_update(0)
+
+        with ItemWaiter(item) as waiter:
+            waiter.wait_for_state(0)
+
+            target_values = {
+                now.add(milliseconds=i * 500).round('millisecond'): i for i in range(1, 5)
+            }
+            item.oh_post_time_series(tuple(target_values.items()), policy='REPLACE')
+
+            persistence_values = self.get_persistence_data(now.to_stdlib(), now.add(seconds=5).to_stdlib())
+
+            now = Instant.now()
+            received_values = {}
+            for ts, value in persistence_values.data.items():
+                instant = Instant.from_timestamp(ts).round('millisecond')
+                if instant > now:
+                    received_values[instant] = value
+
+            assert received_values == target_values
+
+            for i in range(1, 5):
+                waiter.wait_for_state(i)
+
+    def test_time_series_bug(self) -> None:
+        time.sleep(0.1)
+
+        log = logging.getLogger('Com')
+
+        log.info('-' * 80)
+        log.info('Send plain TimeSeries')
+        log.info('-' * 80)
+
+        item = NumberItem.get_item(self.item_name)
+        item.oh_post_update(0)
+
+        with ItemWaiter(item) as waiter:
+            waiter.wait_for_state(0)
+
+            now = Instant.now()
+            target_values = {
+                now.add(milliseconds=i * 500).round('millisecond'): i for i in range(1, 5)
+            }
+            item.oh_post_time_series(tuple(target_values.items()), policy='REPLACE')
+
+            persistence_values = self.get_persistence_data(now.to_stdlib(), now.add(seconds=5).to_stdlib())
+
+            received_values = {}
+            for ts, value in persistence_values.data.items():
+                instant = Instant.from_timestamp(ts).round('millisecond')
+                received_values[instant] = value
+            log.info(f'Received values: {received_values}')
+
+            time.sleep(5)
+
+        log.info('-' * 80)
+        log.info('Send TimeSeries after persistence call')
+        log.info('-' * 80)
+
+        item = NumberItem.get_item(self.item_name)
+        item.oh_post_update(0)
+
+        with ItemWaiter(item) as waiter:
+            waiter.wait_for_state(0)
+
+            self.set_persistence_data(Instant.now().add(milliseconds=200).to_stdlib(), 10)
+
+            now = Instant.now()
+            target_values = {
+                now.add(milliseconds=i * 500).round('millisecond'): i for i in range(1, 5)
+            }
+            item.oh_post_time_series(tuple(target_values.items()), policy='REPLACE')
+
+            persistence_values = self.get_persistence_data(now.to_stdlib(), now.add(seconds=5).to_stdlib())
+
+            received_values = {}
+            for ts, value in persistence_values.data.items():
+                instant = Instant.from_timestamp(ts).round('millisecond')
+                received_values[instant] = value
+            log.info(f'Received values: {received_values}')
+
+            time.sleep(5)
+
+        log.info('-' * 80)
 
 
 TestInMemory()

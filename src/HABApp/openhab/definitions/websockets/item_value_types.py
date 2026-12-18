@@ -3,7 +3,7 @@
 import re
 from base64 import b64decode, b64encode
 from datetime import datetime
-from typing import Any, Final, Literal, Self, override
+from typing import Annotated, Any, Final, Literal, Self, override
 
 from fastnumbers import float as fast_float
 from fastnumbers import real, try_int, try_real
@@ -27,6 +27,10 @@ class LastUpdateMixin(BaseModel):
 class LastChangeMixin(BaseModel):
     last_update: ZonedDateTime | None = Field(None, alias='lastStateUpdate')
     last_change: ZonedDateTime | None = Field(None, alias='lastStateChange')
+
+
+class TimeSeriesTimestampMixin(BaseModel):
+    timestamp: Instant
 
 
 class ItemValueBase(BaseModel):
@@ -99,8 +103,6 @@ class DateTimeTypeModel(ItemValueBase):
     @override
     @staticmethod
     def get_value_from_state(state: str) -> datetime:
-        # noinspection PyTypeChecker
-        # Is not strict, that's why we can pass a string
         return DateTimeTypeModel(type='DateTime', value=state).get_value()
 
     # noinspection PyNestedDecorators
@@ -579,10 +581,11 @@ class UpDownTypeModel(ItemValueBase):
 # ----------------------------------------------------------------------------------------------------------------------
 # CodeGen
 # ----------------------------------------------------------------------------------------------------------------------
-# - select: {include: 'TypeModel$', name: type_models, exclude: 'LastUpdateTypeModel|LastChangeTypeModel'}
+# - select: {include: 'TypeModel$', name: type_models, exclude: 'LastUpdateTypeModel|LastChangeTypeModel|TimeSeriesTypeModel'}
 # - union:
 #     select: {name: type_models}
 #     name: OpenHabValueType
+#     discriminator: type
 #     adapter: true
 #
 # - separator: LastUpdate Models
@@ -593,6 +596,7 @@ class UpDownTypeModel(ItemValueBase):
 # - union:
 #     select: {include: 'LastUpdateTypeModel'}
 #     name: OpenHabEventValueLastUpdateType
+#     discriminator: type
 #     adapter: true
 #
 # - separator: LastChange Models
@@ -603,10 +607,24 @@ class UpDownTypeModel(ItemValueBase):
 # - union:
 #     select: {include: 'LastChangeTypeModel'}
 #     name: OpenHabEventValueLastChangeType
+#     discriminator: type
+#     adapter: true
+#
+# - select: {include: 'TypeModel$', name: state_type_models,
+#     exclude: 'LastUpdateTypeModel|LastChangeTypeModel|TimeSeriesTypeModel|^(Refresh|IncreaseDecrease|NextPrevious|StopMove)TypeModel$'}
+# - separator: TimeSeries Models
+# - mixins:
+#     select: {name: state_type_models}
+#     mixins: {include: ^TimeSeriesTimestampMixin$}
+#     name: {search: '^(.+)TypeModel$', replace: '\g<1>TimeSeriesTypeModel'}
+# - union:
+#     select: {include: 'TimeSeriesTypeModel'}
+#     name: OpenHabTimeSeriesEntryType
+#     discriminator: type
 #     adapter: true
 # ----------------------------------------------------------------------------------------------------------------------
 
-type OpenHabValueType = (
+type OpenHabValueType = Annotated[
     DateTimeTypeModel |
     DecimalTypeModel |
     HSBTypeModel |
@@ -625,8 +643,9 @@ type OpenHabValueType = (
     StringListTypeModel |
     StringTypeModel |
     UnDefTypeModel |
-    UpDownTypeModel
-)
+    UpDownTypeModel,
+    Field(discriminator='type')
+]
 OPENHAB_VALUE_TYPE_ADAPTER: Final[TypeAdapter[OpenHabValueType]] = TypeAdapter(OpenHabValueType)
 
 
@@ -711,7 +730,7 @@ class UpDownLastUpdateTypeModel(UpDownTypeModel, LastUpdateMixin):
     pass
 
 
-type OpenHabEventValueLastUpdateType = (
+type OpenHabEventValueLastUpdateType = Annotated[
     DateTimeLastUpdateTypeModel |
     DecimalLastUpdateTypeModel |
     HSBLastUpdateTypeModel |
@@ -730,8 +749,9 @@ type OpenHabEventValueLastUpdateType = (
     StringLastUpdateTypeModel |
     StringListLastUpdateTypeModel |
     UnDefLastUpdateTypeModel |
-    UpDownLastUpdateTypeModel
-)
+    UpDownLastUpdateTypeModel,
+    Field(discriminator='type')
+]
 OPENHAB_EVENT_VALUE_LAST_UPDATE_TYPE_ADAPTER: Final[TypeAdapter[OpenHabEventValueLastUpdateType]] = TypeAdapter(OpenHabEventValueLastUpdateType)  # noqa: E501
 
 
@@ -816,7 +836,7 @@ class UpDownLastChangeTypeModel(UpDownTypeModel, LastChangeMixin):
     pass
 
 
-type OpenHabEventValueLastChangeType = (
+type OpenHabEventValueLastChangeType = Annotated[
     DateTimeLastChangeTypeModel |
     DecimalLastChangeTypeModel |
     HSBLastChangeTypeModel |
@@ -835,6 +855,93 @@ type OpenHabEventValueLastChangeType = (
     StringLastChangeTypeModel |
     StringListLastChangeTypeModel |
     UnDefLastChangeTypeModel |
-    UpDownLastChangeTypeModel
-)
+    UpDownLastChangeTypeModel,
+    Field(discriminator='type')
+]
 OPENHAB_EVENT_VALUE_LAST_CHANGE_TYPE_ADAPTER: Final[TypeAdapter[OpenHabEventValueLastChangeType]] = TypeAdapter(OpenHabEventValueLastChangeType)  # noqa: E501
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# TimeSeries Models
+# ----------------------------------------------------------------------------------------------------------------------
+
+
+class DateTimeTimeSeriesTypeModel(DateTimeTypeModel, TimeSeriesTimestampMixin):
+    pass
+
+
+class DecimalTimeSeriesTypeModel(DecimalTypeModel, TimeSeriesTimestampMixin):
+    pass
+
+
+class HSBTimeSeriesTypeModel(HSBTypeModel, TimeSeriesTimestampMixin):
+    pass
+
+
+class OnOffTimeSeriesTypeModel(OnOffTypeModel, TimeSeriesTimestampMixin):
+    pass
+
+
+class OpenClosedTimeSeriesTypeModel(OpenClosedTypeModel, TimeSeriesTimestampMixin):
+    pass
+
+
+class PercentTimeSeriesTypeModel(PercentTypeModel, TimeSeriesTimestampMixin):
+    pass
+
+
+class PlayPauseTimeSeriesTypeModel(PlayPauseTypeModel, TimeSeriesTimestampMixin):
+    pass
+
+
+class PointTimeSeriesTypeModel(PointTypeModel, TimeSeriesTimestampMixin):
+    pass
+
+
+class QuantityTimeSeriesTypeModel(QuantityTypeModel, TimeSeriesTimestampMixin):
+    pass
+
+
+class RawTimeSeriesTypeModel(RawTypeModel, TimeSeriesTimestampMixin):
+    pass
+
+
+class RewindFastforwardTimeSeriesTypeModel(RewindFastforwardTypeModel, TimeSeriesTimestampMixin):
+    pass
+
+
+class StringListTimeSeriesTypeModel(StringListTypeModel, TimeSeriesTimestampMixin):
+    pass
+
+
+class StringTimeSeriesTypeModel(StringTypeModel, TimeSeriesTimestampMixin):
+    pass
+
+
+class UnDefTimeSeriesTypeModel(UnDefTypeModel, TimeSeriesTimestampMixin):
+    pass
+
+
+class UpDownTimeSeriesTypeModel(UpDownTypeModel, TimeSeriesTimestampMixin):
+    pass
+
+
+type OpenHabTimeSeriesEntryType = Annotated[
+    DateTimeTimeSeriesTypeModel |
+    DecimalTimeSeriesTypeModel |
+    HSBTimeSeriesTypeModel |
+    OnOffTimeSeriesTypeModel |
+    OpenClosedTimeSeriesTypeModel |
+    PercentTimeSeriesTypeModel |
+    PlayPauseTimeSeriesTypeModel |
+    PointTimeSeriesTypeModel |
+    QuantityTimeSeriesTypeModel |
+    RawTimeSeriesTypeModel |
+    RewindFastforwardTimeSeriesTypeModel |
+    StringListTimeSeriesTypeModel |
+    StringTimeSeriesTypeModel |
+    UnDefTimeSeriesTypeModel |
+    UpDownTimeSeriesTypeModel,
+    Field(discriminator='type')
+]
+OPENHAB_TIME_SERIES_ENTRY_TYPE_ADAPTER: Final[TypeAdapter[OpenHabTimeSeriesEntryType]] = TypeAdapter(OpenHabTimeSeriesEntryType)  # noqa: E501

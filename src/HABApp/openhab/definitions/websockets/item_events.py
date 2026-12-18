@@ -1,14 +1,16 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Annotated, Final, Literal, Self, override
 
-from pydantic import Field, Json
+from pydantic import ConfigDict, Field, Json
 
 from HABApp.openhab.definitions.websockets.base import SERIALIZE_TO_JSON_STR, BaseEvent, BaseModel, BaseOutEvent
 from HABApp.openhab.definitions.websockets.item_value_types import (
     OPENHAB_VALUE_TYPE_ADAPTER,
     OpenHabEventValueLastChangeType,
     OpenHabEventValueLastUpdateType,
+    OpenHabTimeSeriesEntryType,
     OpenHabValueType,
 )
 from HABApp.openhab.events.item_events import GroupStateChangedEvent as TargetGroupStateChangedEvent
@@ -216,4 +218,29 @@ class ItemCommandSendEvent(BaseOutEvent):
         src = 'HABApp' if source is None else f'HABApp.{source:s}'
         return cls(
             type='ItemCommandEvent', topic=f'openhab/items/{name:s}/command', payload=payload, source=src
+        )
+
+
+type TimeSeriesPolicyStr = Literal['ADD', 'REPLACE']
+
+
+class ItemTimeSeriesPayloadModel(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    time_series: tuple[OpenHabTimeSeriesEntryType, ...] = Field(alias='timeSeries')
+    policy: TimeSeriesPolicyStr = 'ADD'
+
+
+class ItemTimeSeriesSendEvent(BaseOutEvent):
+    type: Literal['ItemTimeSeriesEvent'] = 'ItemTimeSeriesEvent'
+    topic: str
+    payload: Annotated[ItemTimeSeriesPayloadModel, SERIALIZE_TO_JSON_STR]
+
+    @classmethod
+    def create(cls, name: str, time_series: Sequence[OpenHabTimeSeriesEntryType], *,
+               policy: TimeSeriesPolicyStr = 'ADD', source: str | None = None) -> Self:
+        src = 'HABApp' if source is None else f'HABApp.{source:s}'
+        payload = ItemTimeSeriesPayloadModel(time_series=tuple(time_series), policy=policy)
+        return cls(
+            type='ItemTimeSeriesEvent', topic=f'openhab/items/{name:s}/timeseries', payload=payload, source=src
         )
