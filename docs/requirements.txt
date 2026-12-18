@@ -62,7 +62,7 @@ colorama==0.4.6
     #   habapp (pyproject.toml:docs)
     #   pytest
     #   sphinx
-docutils==0.22.4 ; python_full_version < '3.13'
+docutils==0.23.2; python_full_version < '3.13'
     # via
     #   -c requirements.txt
     #   sphinx
