@@ -26,7 +26,7 @@ from HABApp.openhab.definitions.rest import (
     TransformationResp,
     TransformationRespList,
 )
-from HABApp.openhab.definitions.websockets import ItemCommandSendEvent, ItemStateSendEvent
+from HABApp.openhab.definitions.websockets import ItemCommandSendEvent, ItemStateSendEvent, ItemTimeSeriesSendEvent
 from HABApp.openhab.definitions.websockets.item_value_types import RawTypeModel
 from HABApp.openhab.errors import (
     ItemNotEditableError,
@@ -80,8 +80,8 @@ class OpenHabAsyncInterface:
         self._http_queue.put_nowait((item, state, True, source))
         return None
 
-    def send_websocket_event(self, event: ItemStateSendEvent | ItemCommandSendEvent) -> None:
-        if not isinstance(event, (ItemStateSendEvent, ItemCommandSendEvent)):
+    def send_websocket_event(self, event: ItemStateSendEvent | ItemCommandSendEvent | ItemTimeSeriesSendEvent) -> None:
+        if not isinstance(event, (ItemStateSendEvent, ItemCommandSendEvent, ItemTimeSeriesSendEvent)):
             msg = f'Invalid event type: {type(event)}'
             raise TypeError(msg)
 

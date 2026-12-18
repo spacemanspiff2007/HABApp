@@ -4,10 +4,12 @@ from typing import Any, Literal
 from unittest.mock import Mock
 
 import pytest
+from whenever import Instant
 
 from HABApp.core.internals import EventBus
 from HABApp.core.items import Item
 from HABApp.core.types import HSB, Point
+from HABApp.openhab.definitions.websockets.item_events import ItemTimeSeriesSendEvent
 from HABApp.openhab.item_factory import OhItemFactory
 from HABApp.openhab.item_registry_handler import OhItemRegistryHandler
 from HABApp.openhab.items import (
@@ -79,6 +81,27 @@ def test_refresh_command(cls_instance: OpenhabItem, websocket_events) -> None:
 def test_null_update(cls_instance: OpenhabItem, websocket_events) -> None:
     cls_instance.oh_post_update(None)
     websocket_events.assert_called_once('UnDef', 'NULL', event='update')
+
+
+def test_time_series(cls_instance: OpenhabItem, websocket_events) -> None:
+    ts = Instant.from_timestamp(1_800_000_000)
+
+    if isinstance(cls_instance, GroupItem):
+        with pytest.raises(NotImplementedError):
+            cls_instance.oh_post_time_series({ts: None})
+        return
+
+    cls_instance.oh_post_time_series({ts: None})
+
+    assert len(websocket_events.values) == 1
+    event = websocket_events.values[0]
+    assert isinstance(event, ItemTimeSeriesSendEvent)
+    assert event.payload.policy == 'ADD'
+
+    entry = event.payload.time_series[0]
+    assert entry.timestamp == ts
+    assert entry.type == 'UnDef'
+    assert entry.value == 'NULL'
 
 
 def test_item_name_set_in_oh_value(cls: type[OpenhabItem]) -> None:

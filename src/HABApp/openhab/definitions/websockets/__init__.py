@@ -3,7 +3,7 @@ from .all_events import (
     OPENHAB_EVENT_TYPE_ADAPTER,
     OpenHabEventType,
 )
-from .item_events import ItemCommandSendEvent, ItemStateSendEvent
+from .item_events import ItemCommandSendEvent, ItemStateSendEvent, ItemTimeSeriesSendEvent
 from .websocket_events import (
     WebsocketHeartbeatEvent,
     WebsocketRequestFailedEvent,

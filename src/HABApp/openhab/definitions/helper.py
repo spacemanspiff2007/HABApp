@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel
-from whenever import Instant, OffsetDateTime, PlainDateTime, ZonedDateTime
+from whenever import SYSTEM_TZ, Instant, OffsetDateTime, PlainDateTime, ZonedDateTime
 
 from HABApp.core.internals.context import get_current_context_or_none
 from HABApp.core.types import HSB, RGB
@@ -44,6 +44,20 @@ def convert_to_oh_str(obj: Any) -> str:
         return obj.format_iso()
 
     raise ValueError()
+
+
+def convert_to_instant(value: Instant | ZonedDateTime | OffsetDateTime | datetime) -> Instant:
+    if isinstance(value, Instant):
+        return value
+    if isinstance(value, datetime):
+        if value.tzinfo is not None:
+            return OffsetDateTime(value).to_instant()
+        return PlainDateTime(value).assume_tz(SYSTEM_TZ).to_instant()
+    if isinstance(value, (ZonedDateTime, OffsetDateTime)):
+        return value.to_instant()
+
+    msg = f'Invalid timestamp: {value!r} ({type(value)})'
+    raise TypeError(msg)
 
 
 def map_null_str(value: str | None) -> str | None:

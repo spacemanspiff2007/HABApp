@@ -68,6 +68,14 @@ class GroupItem(OpenhabItem):
         self._oh.post_update(self._name, new_value, source=get_source(source), transport='http')
         return None
 
+    def oh_post_time_series(self, *args: Any, **kwargs: Any) -> None:
+        """Not supported for :class:`GroupItem`, since it does not have a fixed value type.
+
+        :raise NotImplementedError: always
+        """
+        msg = f'{type(self).__name__} does not support oh_post_time_series'
+        raise NotImplementedError(msg)
+
     def oh_send_command(self, value: Any = MISSING, *, source: str | None = None) -> None:
         """Send a command to the openHAB item
 
