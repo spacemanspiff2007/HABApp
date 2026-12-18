@@ -220,7 +220,7 @@ watchfiles==1.3.0
     # via
     #   -c requirements.txt
     #   habapp (pyproject.toml:tests)
-whenever==0.11.0
+whenever==0.11.1
     # via
     #   -c requirements.txt
     #   eascheduler
