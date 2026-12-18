@@ -6,6 +6,17 @@ This directory contains some helpful tools for working with HABApp and openHAB
 
 Small tool to load and prettify print the json-in-json which are often emitted in openHAB events
 
+## update_requirements
+
+Regenerates every pinned ``requirements*.txt`` file from the dependency groups declared in
+``pyproject.toml``. Dependencies must only be edited in ``pyproject.toml`` - the requirements
+files are fully machine generated and must be refreshed through this script.
+
+```text
+python tools/update_requirements.py             # refresh pins, respect existing bounds
+python tools/update_requirements.py --upgrade   # bump every pin to the latest allowed release
+```
+
 ## openhab_runner
 
 This is a tool that makes it easy to run openHAB.

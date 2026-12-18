@@ -1,4 +1,5 @@
 import re
+import tomllib
 from pathlib import Path
 
 from packaging.version import VERSION_PATTERN
@@ -9,15 +10,18 @@ from HABApp import __version__
 
 def test_installation_check() -> None:
     re_name = re.compile(r'^([A-Za-z_-]{3,})')
-    requirements = Path(__file__).parent.parent / 'requirements_setup.txt'
-    assert requirements.is_file()
+    pyproject = Path(__file__).parent.parent / 'pyproject.toml'
+    assert pyproject.is_file()
+
+    with pyproject.open('rb') as f:
+        data = tomllib.load(f)
+    base_deps = data['dependency-groups']['base']
 
     found = set()
-    for line in requirements.read_text().splitlines():
-        line = line.strip()
-        if not line or line.startswith('#'):
-            continue
-        found.add(re_name.search(line).group(1))
+    for entry in base_deps:
+        # Plain requirement strings only - no "{include-group = ...}" entries expected here
+        assert isinstance(entry, str)
+        found.add(re_name.search(entry).group(1))
 
     coded = set(HABApp.__check_dependency_packages__.get_dependencies())
 

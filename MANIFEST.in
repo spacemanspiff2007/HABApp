@@ -6,6 +6,7 @@ global-exclude *
 ## Explicitly allow what ships in the sdist
 include LICENSE
 include readme.md
+include pyproject.toml
 include requirements_setup.txt
 recursive-include src/HABApp *.py
 include src/HABApp/py.typed

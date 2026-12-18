@@ -58,7 +58,7 @@ jobs:
           python-version: '3.14'
       - name: Install dependencies
         run: |
-          pip install slotscheck -r requirements.txt
+          pip install slotscheck -r requirements_tests.txt
       - name: Run slotscheck
         working-directory: src
         run: python -m slotscheck HABApp --verbose
@@ -81,7 +81,7 @@ jobs:
           sudo apt-get install -y graphviz
       - name: Install dependencies
         run: |
-          pip install -r docs/requirements.txt -r requirements.txt
+          pip install -r docs/requirements.txt
       - name: Build docs
         working-directory: src
         run: sphinx-build ../docs ../build_docs --color -b html -E -W -n --keep-going
