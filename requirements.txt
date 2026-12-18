@@ -92,7 +92,7 @@ javaproperties==0.8.2
     # via habapp (pyproject.toml:dev)
 jinja2==3.1.6
     # via sphinx
-libcst==1.9.0
+libcst==1.10.0
     # via autotyping
 markdown-it-py==4.4.0
     # via sphinx-llm
