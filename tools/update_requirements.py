@@ -70,6 +70,9 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    # When --output-file already exists, uv reads the versions already pinned in it and reuses them if they still
+    # satisfy the current constraints — it only resolves to something newer when forced to
+    # (e.g. the old pin no longer matches an updated pyproject.toml requirement).
     do_upgrade = args.upgrade
 
     # "dev" is the largest group. compiled first, unconstrained, as
