@@ -39,7 +39,7 @@ colorama==0.4.6
     #   sphinx
 distlib==0.4.5
     # via virtualenv
-docutils==0.22.4 ; python_full_version < '3.13'
+docutils==0.23.2; python_full_version < '3.13'
     # via
     #   sphinx
     #   sphinx-autodoc-typehints
