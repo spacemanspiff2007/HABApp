@@ -89,8 +89,6 @@ lines-after-imports = 2     # https://docs.astral.sh/ruff/settings/#lint_isort_l
     "PTH100",   # `os.path.abspath()` should be replaced by `Path.resolve()`
 ]
 
-"setup.py" = ["PTH123"]
-
 "run/**" = ["INP001"]
 
 "__init__.py" = [

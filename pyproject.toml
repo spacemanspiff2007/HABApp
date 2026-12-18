@@ -2,6 +2,129 @@
 requires = ["setuptools>=68", "setuptools_scm>=8"]
 build-backend = "setuptools.build_meta"
 
+[project]
+name = "HABApp"
+# Version and dependencies are derived at build time, see [tool.setuptools_scm] and
+# [tool.setuptools.dynamic] below.
+dynamic = ["version", "dependencies"]
+description = "Easy automation with MQTT and/or openHAB. Create home automation rules in python."
+readme = "readme.md"
+requires-python = ">=3.12"
+authors = [
+    { name = "spaceman_spiff" },
+]
+keywords = [
+    "mqtt",
+    "openhab",
+    "habapp",
+    "home automation",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: AsyncIO",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Home Automation",
+]
+
+[project.urls]
+Homepage = "https://github.com/spacemanspiff2007/HABApp"
+Documentation = "https://habapp.readthedocs.io/"
+GitHub = "https://github.com/spacemanspiff2007/HABApp"
+
+[project.scripts]
+habapp = "HABApp.__main__:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+exclude = ["tests*"]
+
+[tool.setuptools.package-data]
+HABApp = ["py.typed"]
+
+[tool.setuptools.dynamic]
+# This file is fully machine generated (never edit it by hand!) through
+# "python tools/update_requirements.py"
+# It contains every direct *and* transitive runtime dependency, pinned exactly,
+# with environment markers so it is valid for every supported Python version/platform
+# combination. These are the exact pins that end up in the published wheel/sdist metadata.
+dependencies = { file = ["requirements_setup.txt"] }
+
+
+[dependency-groups]
+# Direct runtime dependencies of HABApp itself.
+# Compiled (transitively, universally) into requirements_setup.txt, which is what
+# actually ships as the package's install-time dependencies - see [tool.setuptools.dynamic].
+base = [
+    "aiohttp>=3.14.5,<4",
+    "pydantic>=2.14.3,<3",
+    "watchfiles>=1.3.0,<2",
+    "ujson>=6.1.0,<7",
+    "aiomqtt>=2.5.1,<3",
+
+    "eascheduler>=0.3.0,<0.4",
+
+    "immutables>=0.21,<0.22",
+    "easyconfig>=0.4.6,<0.5",
+    "stack_data>=0.6.3,<0.7",
+    "colorama>=0.4.6,<0.5",
+    "fastnumbers>=5.2.0,<6",
+
+    "geopy>=2.5.0,<3",
+
+    "typing-extensions>=4.16.0,<5",
+
+    "javaproperties>=0.8.2,<0.9",
+]
+
+# Packages required to run the test suite.
+# Compiled into requirements_tests.txt.
+tests = [
+    { include-group = "base" },
+
+    "packaging>=26.3,<27",
+    "pytest>=9.2.0,<10",
+    "pytest-asyncio>=1.4.1.post1,<2",
+    "time-machine>=3.6.0,<4",
+
+    # Required so HABApp.__version__ can compute the version when running directly from
+    # a git checkout (not installed), e.g. in these test/docs/slotscheck jobs
+    "setuptools_scm>=10.3.4,<11",
+]
+
+# Packages required to build the documentation.
+# Compiled into docs/requirements.txt.
+docs = [
+    { include-group = "tests" },
+
+    "sphinx>=9.1.1,<10",
+    "sphinx-autodoc-typehints>=3.17.5,<4",
+    "sphinx_rtd_theme>=3.1.0,<4",
+    "sphinx-exec-code>=0.18,<0.19",
+    "sphinx-llm>=1.1.0,<2",
+    "autodoc_pydantic>=2.2.0,<3",
+    "sphinx-copybutton>=0.5.2,<0.6",
+]
+
+# Packages for development.
+# Compiled (universally) into requirements.txt.
+dev = [
+    { include-group = "docs" },
+
+    "pre-commit>=4.7.0,<5",
+    "ruff>=0.17.4,<0.18",
+    "autotyping>=24.9.0,<25",
+]
+
+# Required to automatically build the version
 [tool.setuptools_scm]
 # Keep defaults for version/local scheme:
 # - on an exact tag (e.g. "26.11.1")       -> version == "26.11.1"
