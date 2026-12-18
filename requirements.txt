@@ -268,7 +268,7 @@ virtualenv==21.19.0
     # via pre-commit
 watchfiles==1.3.0
     # via habapp (pyproject.toml:dev)
-whenever==0.11.0
+whenever==0.11.1
     # via eascheduler
 yarl==1.25.1
     # via aiohttp
