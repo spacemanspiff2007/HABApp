@@ -151,7 +151,7 @@ pytest==9.2.0
     #   pytest-asyncio
 pytest-asyncio==1.5.0
     # via habapp (pyproject.toml:dev)
-python-dateutil==2.9.0.post0
+python-dateutil==4.0.0
     # via holidays
 python-discovery==1.9.14
     # via virtualenv
