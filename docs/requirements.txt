@@ -246,7 +246,7 @@ snowballstemmer==3.2.1
     # via
     #   -c requirements.txt
     #   sphinx
-sphinx==9.1.1 ; python_full_version < '3.13'
+sphinx==9.2.0; python_full_version < '3.13'
     # via
     #   -c requirements.txt
     #   habapp (pyproject.toml:docs)
