@@ -118,7 +118,7 @@ pydantic-settings==2.16.4
     # via
     #   -c requirements.txt
     #   easyconfig
-python-dateutil==2.9.0.post0
+python-dateutil==4.0.0
     # via
     #   -c requirements.txt
     #   holidays
