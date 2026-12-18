@@ -73,7 +73,7 @@ geographiclib==2.1
     # via geopy
 geopy==2.5.0
     # via habapp (pyproject.toml:dev)
-holidays==0.107
+holidays==0.111
     # via eascheduler
 identify==2.6.20
     # via pre-commit

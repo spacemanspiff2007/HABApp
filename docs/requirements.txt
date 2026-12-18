@@ -107,7 +107,7 @@ geopy==2.5.0
     # via
     #   -c requirements.txt
     #   habapp (pyproject.toml:docs)
-holidays==0.107
+holidays==0.111
     # via
     #   -c requirements.txt
     #   eascheduler
