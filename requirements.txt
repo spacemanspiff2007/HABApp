@@ -61,7 +61,7 @@ executing==2.3.0
     # via stack-data
 fastnumbers==5.2.0
     # via habapp (pyproject.toml:dev)
-filelock==4.6.2
+filelock==4.7.0
     # via
     #   python-discovery
     #   virtualenv
