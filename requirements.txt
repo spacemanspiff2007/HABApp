@@ -140,7 +140,7 @@ pydantic-settings==2.16.4
     # via
     #   autodoc-pydantic
     #   easyconfig
-pygments==2.21.0
+pygments==2.21.1
     # via
     #   pytest
     #   sphinx
