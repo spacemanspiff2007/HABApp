@@ -2,7 +2,7 @@
 ![Tests Status](https://github.com/spacemanspiff2007/HABApp/workflows/Tests/badge.svg)
 [![Documentation Status](https://readthedocs.org/projects/habapp/badge/?version=latest)](https://habapp.readthedocs.io/en/latest/?badge=latest)
 [![Updates](https://pyup.io/repos/github/spacemanspiff2007/HABApp/shield.svg)](https://pyup.io/repos/github/spacemanspiff2007/HABApp/)
-![PyPI - Python Version](https://img.shields.io/pypi/pyversions/habapp)
+![PyPI - Python Version](https://img.shields.io/pypi/pyversions/habapp?cacheSeconds=7200)
 
 ![PyPI](https://img.shields.io/pypi/v/HABapp)
 [![Downloads](https://static.pepy.tech/badge/habapp/month)](https://pepy.tech/project/habapp)
