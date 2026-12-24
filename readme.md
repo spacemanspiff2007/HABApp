@@ -128,6 +128,11 @@ MyOpenhabRule()
 
 # Changelog
 
+#### 26.12.1 (2026-12-24)
+- Added a missing value to the thing status from openHAB
+- Updated the changelog
+- 🎄 Merry Christmas 🎄
+
 #### 26.12.0 (2026-12-16)
 - Improved some mqtt errors
 - Improved event handling

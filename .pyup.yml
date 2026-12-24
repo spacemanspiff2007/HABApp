@@ -1,0 +1,2 @@
+# Disable automatic dependency update pull requests from pyup.io
+update: false
